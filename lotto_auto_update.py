@@ -14,6 +14,11 @@ import time
 import argparse
 import requests
 import pandas as pd
+from lotto_excel_utils import (
+    format_draw_date,
+    format_prize_amount,
+    save_main_sheet_preserving_others,
+)
 
 # ── 설정 ────────────────────────────────────────────
 EXCEL_FILE = "lotto_data.xlsx"
@@ -52,8 +57,8 @@ def fetch_lotto(drw_no: int) -> dict | None:
             "번호5" : int(d["tm5WnNo"]),
             "번호6" : int(d["tm6WnNo"]),
             "보너스": int(d["bnsWnNo"]),
-            "추첨일": str(d["ltRflYmd"]),           # YYYYMMDD
-            "1등당첨금": int(d.get("rnk1WnAmt", 0)),
+            "추첨일": format_draw_date(str(d["ltRflYmd"])),
+            "1등당첨금": format_prize_amount(int(d.get("rnk1WnAmt", 0))),
             "1등당첨인원": int(d.get("rnk1WnNope", 0)),
         }
     except Exception as e:
@@ -95,18 +100,9 @@ def load_excel() -> pd.DataFrame:
 
 
 def save_excel(df: pd.DataFrame):
-    """DataFrame 을 엑셀로 저장합니다. 파일 잠금 시 오류 메시지 출력."""
-    try:
-        df.to_excel(EXCEL_FILE, index=False)
-        print(f"[저장 완료] {EXCEL_FILE}")
-    except PermissionError:
-        print()
-        print("=" * 50)
-        print("[오류] 파일 저장 실패!")
-        print(f"  '{EXCEL_FILE}' 이 Excel에서 열려 있습니다.")
-        print("  Excel 을 닫은 후 다시 실행해 주세요.")
-        print("=" * 50)
-        sys.exit(1)
+    """DataFrame 을 엑셀로 저장합니다. (서식 및 다른 시트 보존)"""
+    save_main_sheet_preserving_others(df, EXCEL_FILE)
+    print(f"[저장 완료] {EXCEL_FILE}")
 
 
 def main():
@@ -132,6 +128,8 @@ def main():
 
     if not missing:
         print(f"이미 최신 상태입니다! (최신: {latest}회)")
+        if not df.empty:
+            save_excel(df)
         return
 
     # ── 가져올 회차 결정 ──
@@ -143,6 +141,8 @@ def main():
         to_fetch = [latest] if latest not in existing_rounds else missing[-1:]
         if not to_fetch:
             print(f"이미 최신 상태입니다! (최신: {latest}회)")
+            if not df.empty:
+                save_excel(df)
             return
         print(f"최신 회차만 업데이트: {to_fetch}회")
 

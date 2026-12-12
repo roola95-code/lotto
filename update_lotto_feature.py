@@ -1,5 +1,6 @@
 import pandas as pd
 import numpy as np
+from lotto_excel_utils import save_main_sheet_preserving_others
 
 def update_lotto_excel(file_path, output_path=None):
     # 1. 엑셀 파일 불러오기()
@@ -64,20 +65,10 @@ def update_lotto_excel(file_path, output_path=None):
     # 5. 원래의 정렬 순서(최신 회차가 위로 오도록)로 재정렬
     df = df.sort_values(by='회차', ascending=False).reset_index(drop=True)
 
-    # 6. 결과 저장
-    import sys
+    # 6. 결과 저장 (서식 및 다른 시트 보존)
     save_path = output_path if output_path else file_path
-    try:
-        df.to_excel(save_path, index=False)
-        print(f"[완료] 성공적으로 칼럼이 추가되었습니다! 저장 완료: {save_path}")
-    except PermissionError:
-        print()
-        print("=" * 50)
-        print("[오류] 파일 저장 실패!")
-        print(f"  '{save_path}' 파일이 현재 Excel에서 열려 있습니다.")
-        print("  Excel을 닫은 후 다시 실행해 주세요.")
-        print("=" * 50)
-        sys.exit(1)
+    save_main_sheet_preserving_others(df, save_path)
+    print(f"[완료] 성공적으로 칼럼이 추가되었습니다! 저장 완료: {save_path}")
 
 # 실행 코드
 if __name__ == "__main__":

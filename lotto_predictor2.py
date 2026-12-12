@@ -403,7 +403,7 @@ def main():
     except Exception:
         pass
 
-    # 전체 25개 세트 백업 저장 (선택 사항)
+    # 전체 25개 세트 백업 저장 및 회차별 히스토리 아카이브
     try:
         all_lines = []
         all_lines.append("=" * 65)
@@ -417,10 +417,16 @@ def main():
                 total = sum(nums)
                 all_lines.append(f"  세트 {all_set_idx:02d}:  {nums}   (합: {total}, 홀{odd_cnt}:짝{6-odd_cnt})")
                 all_set_idx += 1
+        all_text = "\n".join(all_lines)
         with open("recommended_lotto_all_25.txt", "w", encoding="utf-8") as f:
-            f.write("\n".join(all_lines))
-    except Exception:
-        pass
+            f.write(all_text)
+        os.makedirs("history", exist_ok=True)
+        history_file = os.path.join("history", f"recommended_{max_round + 1}_all_25.txt")
+        with open(history_file, "w", encoding="utf-8") as f:
+            f.write(all_text)
+        print(f"[저장 완료] 전체 5개 그룹(25세트)이 'recommended_lotto_all_25.txt' 및 '{history_file}'에 저장되었습니다.")
+    except Exception as e:
+        print(f"[경고] 25세트 백업 저장 중 오류: {e}")
 
 if __name__ == "__main__":
     main()

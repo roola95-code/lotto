@@ -1,10 +1,11 @@
+import sys
 import openpyxl
 from openpyxl.styles import PatternFill
 
 # 엑셀 파일 로드
 print("'lotto_data.xlsx' 파일을 읽어오는 중입니다...")
 wb = openpyxl.load_workbook('lotto_data.xlsx')
-ws = wb.active
+ws = wb[wb.sheetnames[0]]
 
 max_row = ws.max_row
 yellow_fill = PatternFill(start_color="FFF2CC", end_color="FFF2CC", fill_type="solid")
@@ -59,5 +60,10 @@ for row in range(2, max_row + 1):
             ws.cell(row=row, column=col).fill = yellow_fill
 
 # 파일 저장 (원본 파일에 바로 저장)
-wb.save('lotto_data.xlsx')
-print("[완료] 노란 배경 처리 완료! 'lotto_data.xlsx' 파일에 저장되었습니다.")
+wb.active = 0
+try:
+    wb.save('lotto_data.xlsx')
+    print("[완료] 노란 배경 처리 완료! 'lotto_data.xlsx' 파일에 저장되었습니다.")
+except PermissionError:
+    print("[오류] 'lotto_data.xlsx' 파일이 열려 있어 저장할 수 없습니다. Excel을 닫아주세요.")
+    sys.exit(1)
